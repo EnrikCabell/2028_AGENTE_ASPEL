@@ -1,4 +1,5 @@
 import json
+from io import BytesIO
 from pathlib import Path
 from uuid import uuid4
 
@@ -15,7 +16,7 @@ class ImportService:
         return read_tabular_file(uploaded_file.getvalue(), uploaded_file.name)
 
     def preview_aspel_purchase_report(self, uploaded_file):
-        frame = pd.read_excel(uploaded_file.getvalue(), header=None, dtype=object)
+        frame = pd.read_excel(BytesIO(uploaded_file.getvalue()), header=None, dtype=object)
         if not looks_like_purchase_report(frame):
             return None
         return parse_purchase_report(frame)
