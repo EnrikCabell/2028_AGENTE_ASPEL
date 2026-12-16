@@ -10,7 +10,10 @@ def render_imports(active_company_id):
         return
 
     source_system = st.selectbox("Origen", ["Contabilidad", "Administración", "Otro"])
-    uploaded_file = st.file_uploader("Archivo", type=["csv", "xlsx"])
+    uploaded_file = st.file_uploader(
+        "Archivo",
+        type=["txt", "qrp", "xlsx", "rtf"],
+    )
     if not uploaded_file:
         return
 
