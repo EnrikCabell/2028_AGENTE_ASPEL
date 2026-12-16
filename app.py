@@ -10,7 +10,7 @@ from core.database import (
     list_companies,
 )
 
-st.set_page_config(page_title="2028 AGENTE ASPEL", page_icon="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1 1%22%3E%3C/svg%3E", layout="wide")
+st.set_page_config(page_title="2028 AGENTE ASPEL", page_icon="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%23ffffff%22/%3E%3Ctext x=%2232%22 y=%2243%22 text-anchor=%22middle%22 font-family=%22Arial,sans-serif%22 font-size=%2228%22 font-weight=%22800%22 letter-spacing=%22-3%22 fill=%22%232476B8%22%3ESC%3C/text%3E%3C/svg%3E", layout="wide")
 initialize_database()
 
 st.markdown(
