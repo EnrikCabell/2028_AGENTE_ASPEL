@@ -1,0 +1,117 @@
+import json
+
+import streamlit as st
+
+from core.csv_importer import dataframe_to_records, inspect_csv
+from core.database import (
+    add_company,
+    get_connection,
+    initialize_database,
+    list_companies,
+)
+
+st.set_page_config(page_title="2028 AGENTE ASPEL", page_icon="📊", layout="wide")
+initialize_database()
+
+st.title("2028 AGENTE ASPEL")
+st.caption("Plataforma independiente de análisis y consolidación empresarial")
+
+with st.sidebar:
+    st.header("Empresas")
+    with st.form("company_form", clear_on_submit=True):
+        company_code = st.text_input("Código interno")
+        company_name = st.text_input("Nombre de la empresa")
+        company_tax_id = st.text_input("RFC (opcional)")
+        submitted = st.form_submit_button("Registrar empresa")
+        if submitted:
+            if not company_code.strip() or not company_name.strip():
+                st.error("Captura el código y el nombre de la empresa.")
+            else:
+                try:
+                    add_company(company_code, company_name, company_tax_id)
+                    st.success("Empresa registrada.")
+                    st.rerun()
+                except Exception as exc:
+                    st.error(f"No se pudo registrar: {exc}")
+
+companies = list_companies()
+if companies:
+    st.subheader("Empresas registradas")
+    st.dataframe(
+        [{"Código": row["code"], "Empresa": row["name"], "RFC": row["tax_id"] or ""} for row in companies],
+        use_container_width=True,
+        hide_index=True,
+    )
+else:
+    st.info("Registra las empresas del grupo desde la barra lateral para iniciar.")
+
+st.divider()
+st.subheader("Importación de reportes CSV")
+st.write(
+    "Carga un CSV exportado desde COI o SAE. El importador detecta codificación y separador; "
+    "después podrás asignar el significado de sus columnas a la estructura propia del agente."
+)
+
+if not companies:
+    st.warning("Primero registra al menos una empresa.")
+else:
+    company_options = {f'{row["code"]} — {row["name"]}': row["id"] for row in companies}
+    selected_company_label = st.selectbox("Empresa del archivo", list(company_options))
+    source_system = st.selectbox("Sistema de origen", ["COI", "SAE", "Otro"])
+    uploaded = st.file_uploader("Archivo CSV", type=["csv", "txt"])
+    if uploaded is not None:
+        try:
+            inspected = inspect_csv(uploaded.getvalue())
+            frame = inspected["dataframe"]
+            st.success(
+                f'Archivo leído: {inspected["rows"]} filas · '
+                f'{len(inspected["columns"])} columnas · '
+                f'codificación {inspected["encoding"]} · '
+                f'separador {repr(inspected["delimiter"])}'
+            )
+            st.write("Vista previa")
+            st.dataframe(frame.head(30), use_container_width=True)
+            st.caption("Columnas detectadas: " + ", ".join(inspected["columns"]))
+            if st.button("Guardar importación para revisión", type="primary"):
+                company_id = company_options[selected_company_label]
+                with get_connection() as connection:
+                    cursor = connection.execute(
+                        """INSERT INTO import_batches
+                        (company_id, source_system, source_filename, source_sha256,
+                         detected_encoding, detected_delimiter, row_count, status)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, 'REVIEW')""",
+                        (
+                            company_id,
+                            source_system,
+                            uploaded.name,
+                            inspected["sha256"],
+                            inspected["encoding"],
+                            inspected["delimiter"],
+                            inspected["rows"],
+                        ),
+                    )
+                    batch_id = cursor.lastrowid
+                    records = dataframe_to_records(frame)
+                    connection.executemany(
+                        "INSERT INTO source_rows (batch_id, row_number, raw_json) VALUES (?, ?, ?)",
+                        [
+                            (batch_id, index, json.dumps(record, ensure_ascii=False))
+                            for index, record in enumerate(records, start=1)
+                        ],
+                    )
+                st.success(f"Importación {batch_id} guardada. Los datos originales quedaron preservados para su interpretación.")
+        except Exception as exc:
+            st.error(f"No se pudo leer el archivo: {exc}")
+
+st.divider()
+st.subheader("Etapas del desarrollo")
+st.markdown(
+    "- [x] Repositorio y estructura inicial\n"
+    "- [x] Modelo inicial de empresas e importaciones\n"
+    "- [x] Lectura flexible de CSV\n"
+    "- [ ] Mapeo configurable de columnas\n"
+    "- [ ] Catálogo maestro y homologación\n"
+    "- [ ] Balanza normalizada por empresa y periodo\n"
+    "- [ ] Conciliación intercompañía\n"
+    "- [ ] Eliminaciones y estados consolidados"
+)
