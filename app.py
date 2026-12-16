@@ -10,18 +10,36 @@ from core.database import (
     list_companies,
 )
 
-st.set_page_config(page_title="2028 AGENTE ASPEL", page_icon="📊", layout="wide")
+st.set_page_config(page_title="2028 AGENTE ASPEL", page_icon="SC", layout="wide")
 initialize_database()
 
-st.title("2028 AGENTE ASPEL")
-st.caption("Plataforma independiente de análisis y consolidación empresarial")
+st.markdown(
+    """
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:4px;">
+      <div style="width:58px;height:58px;border:2px solid #2476B8;border-radius:14px;
+                  display:flex;align-items:center;justify-content:center;
+                  color:#2476B8;font-size:25px;font-weight:800;letter-spacing:-2px;">
+        SC
+      </div>
+      <div>
+        <div style="font-size:30px;font-weight:700;line-height:1.15;color:inherit;">
+          2028 AGENTE ASPEL
+        </div>
+        <div style="font-size:16px;color:#2476B8;font-weight:600;">
+          Base para análisis de sistemas
+        </div>
+      </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
 with st.sidebar:
     st.header("Empresas")
     with st.form("company_form", clear_on_submit=True):
         company_code = st.text_input("Código interno")
         company_name = st.text_input("Nombre de la empresa")
-        company_tax_id = st.text_input("RFC (opcional)")
+        company_tax_id = st.text_input("RFC")
         submitted = st.form_submit_button("Registrar empresa")
         if submitted:
             if not company_code.strip() or not company_name.strip():
