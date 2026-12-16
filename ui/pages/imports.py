@@ -9,11 +9,8 @@ def render_imports(active_company_id):
         st.warning("Registra una empresa para continuar.")
         return
 
-    source_system = st.selectbox(
-        "Sistema de origen",
-        ["Aspel Contabilidad Integral", "Aspel Sistema Administrativo Empresarial", "Otro"],
-    )
-    uploaded_file = st.file_uploader("Archivo", type=["csv", "xlsx", "xls"])
+    source_system = st.selectbox("Origen", ["Contabilidad", "Administración", "Otro"])
+    uploaded_file = st.file_uploader("Archivo", type=["csv", "xlsx"])
     if not uploaded_file:
         return
 
@@ -39,7 +36,7 @@ def render_imports(active_company_id):
     for index, column_name in enumerate(preview.columns):
         with columns[index % 2]:
             mapping[column_name] = st.selectbox(
-                f"{column_name}",
+                str(column_name),
                 targets,
                 key=f"map_{uploaded_file.name}_{index}",
             )
