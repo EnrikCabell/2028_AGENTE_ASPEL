@@ -37,7 +37,6 @@ st.markdown(
 
 with st.container():
     st.markdown('<div class="brand"><span>SC</span> 2028 AGENTE</div>', unsafe_allow_html=True)
-    st.markdown('<div class="subbrand">Gestión y análisis empresarial</div>', unsafe_allow_html=True)
 
 st.divider()
 
