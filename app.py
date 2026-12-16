@@ -66,8 +66,8 @@ else:
 st.divider()
 st.subheader("Importación de reportes CSV")
 st.write(
-    "Carga un CSV exportado desde COI o SAE. El importador detecta codificación y separador; "
-    "después podrás asignar el significado de sus columnas a la estructura propia del agente."
+    "Carga los reportes en formato CSV generados en Aspel COI o Aspel SAE. "
+    "El sistema organiza la información en la estructura de análisis de 2028 AGENTE ASPEL."
 )
 
 if not companies:
