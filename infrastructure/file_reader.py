@@ -14,6 +14,6 @@ def read_tabular_file(content: bytes, filename: str) -> pd.DataFrame:
             except UnicodeDecodeError as exc:
                 last_error = exc
         raise ValueError("No fue posible leer la codificación del archivo.") from last_error
-    if extension in {".xlsx", ".xls"}:
-        return pd.read_excel(BytesIO(content))
+    if extension == ".xlsx":
+        return pd.read_excel(BytesIO(content), engine="openpyxl")
     raise ValueError("Formato de archivo no admitido.")
