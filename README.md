@@ -2,6 +2,15 @@
 
 Plataforma modular para concentrar información administrativa y contable, normalizar archivos de origen y generar análisis bajo una estructura de datos propia.
 
+## Formatos de entrada
+
+- Texto: `.txt`
+- Reportes: `.qrp`
+- Hojas de cálculo: `.xlsx`
+- Texto enriquecido: `.rtf`
+
+Los archivos se interpretan y convierten a una estructura tabular interna. El archivo original se conserva como respaldo de la importación.
+
 ## Ejecución
 
 ```bash
@@ -29,7 +38,3 @@ En Windows, activa el entorno con:
 ## Persistencia
 
 La configuración local utiliza SQLite. Para una instalación compartida, define `DATABASE_URL` con una conexión PostgreSQL y configura almacenamiento persistente para los archivos importados.
-
-## Importación
-
-Se admiten archivos CSV y Excel. La importación conserva el archivo original, registra su origen y permite asociar sus columnas con campos normalizados antes de incorporar los datos.
