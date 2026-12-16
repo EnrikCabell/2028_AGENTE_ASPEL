@@ -64,10 +64,10 @@ else:
     st.info("Registra las empresas del grupo desde la barra lateral para iniciar.")
 
 st.divider()
-st.subheader("Importación de reportes CSV")
+st.subheader("Importación de reportes")
 st.write(
-    "Carga los reportes en formato CSV generados en Aspel COI o Aspel SAE. "
-    "El sistema organiza la información en la estructura de análisis de 2028 AGENTE ASPEL."
+    "Carga los reportes generados desde Aspel Contabilidad Integral y Aspel Sistema Administrativo Empresarial. "
+    "El sistema conserva los datos originales para organizarlos en una estructura propia y facilitar su análisis."
 )
 
 if not companies:
@@ -75,8 +75,8 @@ if not companies:
 else:
     company_options = {f'{row["code"]} — {row["name"]}': row["id"] for row in companies}
     selected_company_label = st.selectbox("Empresa del archivo", list(company_options))
-    source_system = st.selectbox("Sistema de origen", ["COI", "SAE", "Otro"])
-    uploaded = st.file_uploader("Archivo CSV", type=["csv", "txt"])
+    source_system = st.selectbox("Sistema de origen", ["Aspel Contabilidad Integral", "Aspel Sistema Administrativo Empresarial", "Otro sistema"])
+    uploaded = st.file_uploader("Archivo de datos exportado", type=["csv", "txt"])
     if uploaded is not None:
         try:
             inspected = inspect_csv(uploaded.getvalue())
@@ -126,7 +126,7 @@ st.subheader("Etapas del desarrollo")
 st.markdown(
     "- [x] Repositorio y estructura inicial\n"
     "- [x] Modelo inicial de empresas e importaciones\n"
-    "- [x] Lectura flexible de CSV\n"
+    "- [x] Lectura flexible de archivos exportados\n"
     "- [ ] Mapeo configurable de columnas\n"
     "- [ ] Catálogo maestro y homologación\n"
     "- [ ] Balanza normalizada por empresa y periodo\n"
